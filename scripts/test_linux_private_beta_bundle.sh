@@ -59,7 +59,7 @@ require_literal 'systemctl restart persona-lattice.service' "$PREPARE"
 
 require_literal 'exec bash "$ROOT/scripts/live_beta_backup.sh"' "$BACKUP"
 require_literal 'systemctl is-active --quiet persona-lattice.service' "$RESTORE"
-require_literal 'scripts/live_beta_restore.sh" "$BACKUP_PATH" --confirm-offline' "$RESTORE"
+require_literal 'scripts/live_beta_restore.sh" "$CANONICAL_BACKUP" --confirm-offline' "$RESTORE"
 require_literal 'ss -H -ltn "sport = :$port"' "$VERIFY"
 require_literal 'port $port is listening beyond loopback' "$VERIFY"
 

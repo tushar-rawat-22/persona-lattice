@@ -138,4 +138,14 @@ for script in "$PREPARE" "$SELECTOR"; do
   forbid_literal '="/run/persona-lattice-release"' "$script"
 done
 
+# The Linux offline-restore wrapper cannot broaden the portable helper into an
+# arbitrary-file restore primitive. Only direct, owner-only, non-symlink files
+# under the dedicated backup root may reach the restore implementation.
+LINUX_RESTORE="$ROOT/deploy/linux/restore-offline.sh"
+require_literal 'BACKUP_ROOT="/var/lib/persona-lattice/backups"' "$LINUX_RESTORE"
+require_literal '[[ -f "$BACKUP_PATH" && ! -L "$BACKUP_PATH" ]]' "$LINUX_RESTORE"
+require_literal '[[ -f "$EVIDENCE_PATH" && ! -L "$EVIDENCE_PATH" ]]' "$LINUX_RESTORE"
+require_literal '"$(dirname "$CANONICAL_BACKUP")" == "$BACKUP_ROOT"' "$LINUX_RESTORE"
+require_literal 'exec bash "$ROOT/scripts/live_beta_restore.sh" "$CANONICAL_BACKUP" --confirm-offline' "$LINUX_RESTORE"
+
 printf 'Linux private-beta recovery contract passed.\n'

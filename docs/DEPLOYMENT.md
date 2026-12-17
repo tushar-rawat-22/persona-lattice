@@ -119,7 +119,7 @@ A backup is another retained-data copy. Store it with equivalent access controls
 
 SQLite is not application-level encrypted. Do not claim database encryption at rest unless the chosen host/storage layer actually provides that control and it has been verified.
 
-For the candidate-host path, use the repository's verified SQLite backup/restore tooling rather than copying an active database file casually.
+For the candidate-host path, use the repository's verified SQLite backup/restore tooling rather than copying an active database file casually. The Linux offline wrapper restores only a regular, non-symlink backup and evidence sidecar owned by the restore operator directly under `/var/lib/persona-lattice/backups`; alternate paths, escaping links and a non-owner-only backup root fail before the restore implementation is entered.
 
 ## Stable-beta release checklist
 

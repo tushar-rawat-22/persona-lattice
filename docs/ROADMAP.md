@@ -29,7 +29,7 @@ LC1 proved the software and real-host shape. It did not create a permanent publi
 
 ## Current product baseline
 
-PR #275 (`994cc50fb1f17a5dd6fde104179ed949e168b708`) is a historical operator-workspace milestone, not the current release. At the 2026-10-10 checkpoint, protected repository `main` is `1a70651a435e9263a1ed69b3c6125e20d6c11e4c`; verify it again before acting. Issue #340 accepted the bounded one-admin Mac-hosted private beta on release `af10d1c14615f439df46d050bb3850f001fb22d2` with rollback `a9a82e17e8a6edb0815374daac9edfccbb182ca5`. That acceptance is historical: it does not prove the private runtime is online now, that `main` is deployed privately, or that the product is ready for a public market.
+PR #275 (`994cc50fb1f17a5dd6fde104179ed949e168b708`) is a historical operator-workspace milestone, not the current release. At the 2026-12-17 pre-change checkpoint, protected repository `main` is `a90eab905b5b657e7682c1c7c470de0981a8c292`; verify it again before acting. Issue #340 accepted the bounded one-admin Mac-hosted private beta on release `af10d1c14615f439df46d050bb3850f001fb22d2` with rollback `a9a82e17e8a6edb0815374daac9edfccbb182ca5`. That acceptance is historical: it does not prove the private runtime is online now, that `main` is deployed privately, or that the product is ready for a public market.
 
 Post-LC1 operator work has already delivered the major v2 workflow changes: compact application chrome, explicit decision synthesis, retained-case search/filter/sort, first-class provenance, decisive M5-factor summaries, source-execution truth, guarded deletion, stale-retention handling, explicit session expiry, loading/failure/empty-state distinctions, safe locator copy and narrow keyboard shortcuts for repeated case work.
 

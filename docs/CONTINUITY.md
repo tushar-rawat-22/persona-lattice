@@ -12,6 +12,8 @@ At the 2026-10-27 pre-change checkpoint, canonical protected `main` is `7f487b49
 
 **Current recovery-engineering checkpoint, 28 October 2026:** canonical protected `main` is `2bdb2a222e83b96bc875fda278d66514c63287c0`. PR #393 (`18b73807187250d3b0043368b12e7dbc06c98be1`) shipped owner-only rollback selection checkpoints and closed #350. PR #394 (`2bdb2a2`) then moved the recovery checkpoint root from boot-volatile `/run` to root-owned persistent `/var/lib/persona-lattice-release`, preserving evidence across reboot where that volume persists. Exact-main CI for #394 passed API 3.11/3.13, Web, deployment-image, launch-process, and public Pages checks. **These are source/CI milestones, not evidence of power-loss durability or a deployed private Linux server.** Issue #324 remains open and requires real-host persistent SQLite/backup/restore/rollback/ingress/auth acceptance on an authorized zero-cash host. Do not mark commercial/private always-on readiness complete or change retained cases based on this checkpoint.
 
+**17 December 2026 repository reconciliation:** protected `main` was independently re-resolved as `a90eab905b5b657e7682c1c7c470de0981a8c292`, with exact-main CI run `40562531626` successful and no open pull requests. Surviving #393–#395 branch refs are merged/squash-history remnants, not completed work waiting for release. This is repository evidence only: it does not advance the historical Mac deployment, establish a Linux deployment, or independently verify private-runtime availability. Re-resolve GitHub before using this checkpoint as merge or release authority.
+
 Do not trust a remembered local SHA, old assistant message or historical section over the current GitHub branch, current PR state and exact-head CI.
 
 ## Product state
