@@ -247,7 +247,6 @@ def test_projection_endpoint_is_authenticated_read_only_and_no_store(monkeypatch
         seed_kind=ResearchKind.EMAIL,
         seed_value="known@example.test",
         report_payload=deepcopy(_retained_report()),
-        now=CREATED_AT,
     )
     before = deepcopy(CASE_STORE.get(created.id).report)
 
@@ -274,7 +273,6 @@ def test_projection_endpoint_rejects_historical_payload_without_reference_hydrat
         seed_kind=ResearchKind.EMAIL,
         seed_value="known@example.test",
         report_payload=report,
-        now=CREATED_AT,
     )
     _login()
 
