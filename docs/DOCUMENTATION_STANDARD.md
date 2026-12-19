@@ -84,3 +84,10 @@ For a meaningful implementation PR, ask:
 - Does the documentation still describe a zero-spend working baseline?
 
 Documentation updates belong in the same engineering block whenever practical. A later cleanup pass is not a substitute for keeping the repository truthful as it evolves.
+
+## Portfolio contribution governance
+
+- Keep a regular cadence of meaningful GitHub contributions while active engineering is authorized. Cadence is an operating prompt, not permission to create empty, cosmetic or artificial commits.
+- Update the README and affected maintainer/operator documentation in the same acceptance block when behavior, deployment, recovery or operating authority changes.
+- Label evidence precisely as local, pushed, merged, deployed or independently verified. One state never implies the next, and repository CI never substitutes for live-runtime acceptance.
+- Attribute commits, reviews, tests and operational evidence only to the person or system that actually produced them. Do not manufacture activity or false attribution to improve contribution history.
