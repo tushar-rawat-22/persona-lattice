@@ -16,8 +16,19 @@ EXPECTED_SHA="${1:-$(git -C "$ROOT" rev-parse HEAD)}"
 [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$EXPECTED_SHA" ]] || fail "current release does not match expected SHA"
 
 systemctl is-active --quiet persona-lattice.service || fail "persona-lattice.service is not active"
-curl --disable --silent --show-error --fail --max-time 5 http://127.0.0.1:18000/health >/dev/null || fail "API health failed"
-curl --disable --silent --show-error --fail --max-time 5 http://127.0.0.1:13000/api/health >/dev/null || fail "same-origin web/API health failed"
+verify_loopback_health() {
+  local url="$1" label="$2" status
+  # A proxy or redirect must not authorize a local service. curl --fail only
+  # rejects HTTP errors, so also require the intended endpoint's exact 200.
+  if ! status="$(curl --disable --noproxy '*' --silent --show-error --fail \
+    --max-time 5 --output /dev/null --write-out '%{http_code}' "$url")"; then
+    fail "$label health probe failed"
+  fi
+  [[ "$status" == "200" ]] || fail "$label health response was not HTTP 200"
+}
+
+verify_loopback_health http://127.0.0.1:18000/health "API"
+verify_loopback_health http://127.0.0.1:13000/api/health "same-origin web/API"
 
 for port in 13000 18000; do
   if ! listeners="$(ss -H -ltn "sport = :$port")"; then
