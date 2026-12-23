@@ -90,3 +90,75 @@ run_case missing deny
 run_case partial-failure deny
 run_case parser-failure deny
 echo "PASS Linux host loopback verification mocks."
+
+# Run the complete production verifier with host commands mocked. In
+# particular, a successful curl process is not evidence of HTTP 200.
+cat > "$TMP/bin/readlink" <<'STUB'
+#!/usr/bin/env bash
+[[ "$*" == "-f /opt/persona-lattice/current" ]] || exit 99
+printf '/synthetic/persona-lattice-release\n'
+STUB
+cat > "$TMP/bin/git" <<'STUB'
+#!/usr/bin/env bash
+[[ "$*" == "-C /synthetic/persona-lattice-release rev-parse HEAD" ]] || exit 99
+printf '%s\n' "$MOCK_RELEASE_SHA"
+STUB
+cat > "$TMP/bin/systemctl" <<'STUB'
+#!/usr/bin/env bash
+[[ "$*" == "is-active --quiet persona-lattice.service" ]] || exit 99
+STUB
+cat > "$TMP/bin/curl" <<'STUB'
+#!/usr/bin/env bash
+# Match the precise command contract, including disabling curlrc and proxies.
+[[ "$#" -eq 13 && "$1" == --disable && "$2" == --noproxy && "$3" == '*' &&
+  "$4" == --silent && "$5" == --show-error && "$6" == --fail &&
+  "$7" == --max-time && "$8" == 5 && "$9" == --output &&
+  "${10}" == /dev/null && "${11}" == --write-out &&
+  "${12}" == '%{http_code}' ]] || exit 99
+case "${13}" in
+  http://127.0.0.1:18000/health) endpoint=api ;;
+  http://127.0.0.1:13000/api/health) endpoint=web ;;
+  *) exit 99 ;;
+esac
+printf '%s\n' "$endpoint" >> "$MOCK_HEALTH_LOG"
+case "${MOCK_HEALTH_MODE}:$endpoint" in
+  api-redirect:api|web-redirect:web) printf 302 ;;
+  api-no-content:api) printf 204 ;;
+  web-failure:web) printf 503; exit 22 ;;
+  api-transport-error:api) printf 000; exit 7 ;;
+  *) printf 200 ;;
+esac
+STUB
+chmod +x "$TMP/bin/readlink" "$TMP/bin/git" "$TMP/bin/systemctl" "$TMP/bin/curl"
+export MOCK_RELEASE_SHA=0123456789abcdef0123456789abcdef01234567
+export MOCK_SS_MODE=loopback MOCK_AWK_MODE=normal MOCK_HEALTH_LOG="$TMP/health.log"
+
+run_health_case() {
+  local mode="$1" expected="$2" rc=0
+  export MOCK_HEALTH_MODE="$mode"
+  : > "$MOCK_HEALTH_LOG"
+  bash "$SOURCE" "$MOCK_RELEASE_SHA" >"$TMP/stdout" 2>"$TMP/stderr" || rc=$?
+  if [[ "$expected" == allow ]]; then
+    [[ "$rc" -eq 0 && "$(cat "$MOCK_HEALTH_LOG")" == $'api\nweb' ]] || {
+      echo "FAIL $mode did not verify both direct HTTP 200 endpoints" >&2
+      cat "$TMP/stderr" >&2
+      exit 1
+    }
+    grep -Fq "PersonaLattice Linux host verification passed." "$TMP/stdout"
+  else
+    [[ "$rc" -ne 0 ]] || {
+      echo "FAIL $mode accepted invalid health evidence" >&2
+      exit 1
+    }
+    ! grep -Fq "PersonaLattice Linux host verification passed." "$TMP/stdout"
+    grep -Fq "health" "$TMP/stderr"
+  fi
+  echo "PASS $mode"
+}
+run_health_case healthy allow
+run_health_case api-redirect deny
+run_health_case web-redirect deny
+run_health_case api-no-content deny
+run_health_case web-failure deny
+run_health_case api-transport-error deny
+echo "PASS Linux host direct HTTP health verification mocks."
